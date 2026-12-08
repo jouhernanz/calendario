@@ -1,0 +1,28 @@
+logs
+*.log
+npm-debug.log*
+
+node_modules/
+package-lock.json
+yarn.lock
+
+dist/
+build/
+
+.DS_Store
+.env
+.env.local
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+Thumbs.db
+
+# Local Netlify folder
+.netlify
+
+# Copias comprimidas locales
+*.zip

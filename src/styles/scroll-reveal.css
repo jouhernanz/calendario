@@ -1,0 +1,70 @@
+/* Scroll Reveal Animations */
+
+.reveal-element {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), 
+              transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-element.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-element-left {
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), 
+              transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.reveal-element-left.reveal-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-element-right {
+  opacity: 0;
+  transform: translateX(30px);
+  transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), 
+              transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.reveal-element-right.reveal-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-element-scale {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), 
+              transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.reveal-element-scale.reveal-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Stagger effect */
+.reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), 
+              transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.reveal-stagger.reveal-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-stagger.reveal-visible > :nth-child(1) { transition-delay: 0ms; }
+.reveal-stagger.reveal-visible > :nth-child(2) { transition-delay: 100ms; }
+.reveal-stagger.reveal-visible > :nth-child(3) { transition-delay: 200ms; }
+.reveal-stagger.reveal-visible > :nth-child(4) { transition-delay: 300ms; }
+.reveal-stagger.reveal-visible > :nth-child(5) { transition-delay: 400ms; }
+.reveal-stagger.reveal-visible > :nth-child(n+6) { transition-delay: 500ms; }
