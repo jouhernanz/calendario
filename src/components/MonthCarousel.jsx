@@ -6,17 +6,45 @@ const MONTHS = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ]
 
-// Degradado de la paleta "ola": del rosa del atardecer al índigo del mar y vuelta.
-const COLORS = [
-  '#2E3A8C', '#3B4FB0', '#4C67C9', '#6E86D8', '#8E97DE', '#A7A9E6',
-  '#C79BD6', '#E48AA8', '#EF9A86', '#E4799A', '#C9456E', '#5B4BA8',
-]
-
 const STEP = 360 / MONTHS.length
 const CARD_W = 78
 const CARD_H = 100
 const RADIUS = Math.round(CARD_W / 2 / Math.tan(Math.PI / MONTHS.length)) + 12
 const SPRING = { type: 'spring', stiffness: 140, damping: 22 }
+
+// Un mes del anillo, sin recuadro: solo número y nombre. Se desvanece al girar hacia atrás.
+function MonthItem({ name, i, index, isCurrent, rotation, onClick }) {
+  const opacity = useTransform(rotation, r => {
+    const angle = ((((i * STEP + r) % 360) + 540) % 360) - 180
+    return Math.max(0, 1 - Math.abs(angle) / 75)
+  })
+
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      aria-label={`${name} ${Math.floor(index / 12)}`}
+      aria-current={isCurrent ? 'date' : undefined}
+      tabIndex={-1}
+      className="absolute left-0 top-0 flex flex-col items-center justify-center font-display text-ola-noche"
+      style={{
+        width: CARD_W,
+        height: CARD_H,
+        marginLeft: -CARD_W / 2,
+        marginTop: -CARD_H / 2,
+        opacity,
+        backfaceVisibility: 'hidden',
+        transform: `rotateY(${i * STEP}deg) translateZ(${RADIUS}px)`,
+      }}
+    >
+      <span className={`text-4xl leading-none tabular-nums ${isCurrent ? 'font-normal' : 'font-light'}`}>
+        {String(i + 1).padStart(2, '0')}
+      </span>
+      <span className="mt-1 text-[10px] font-light uppercase tracking-[0.18em]">{name}</span>
+      <span className="text-[9px] font-light opacity-60">{Math.floor(index / 12)}</span>
+    </motion.button>
+  )
+}
 
 // Mes absoluto más cercano a `value` que cae en el mes `i` (0-11).
 const nearestIndex = (value, i) => {
@@ -88,48 +116,28 @@ function MonthCarousel({ value, onChange, onOpen }) {
       className="relative h-[136px] cursor-grab select-none overflow-hidden active:cursor-grabbing focus:outline-none"
       style={{ perspective: 900, touchAction: 'pan-y' }}
     >
-      {/* Marco del mes seleccionado */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-xl border border-ola-noche/20"
-        style={{ width: CARD_W + 16, height: CARD_H + 16 }}
-      />
-
       <motion.div
         className="absolute left-1/2 top-1/2 h-0 w-0"
         style={{ transformStyle: 'preserve-3d', transform: ringTransform }}
       >
         {MONTHS.map((name, i) => {
           const index = nearestIndex(value, i)
-          const isCurrent = index === value
           return (
-            <button
+            <MonthItem
               key={name}
-              type="button"
+              name={name}
+              i={i}
+              index={index}
+              isCurrent={index === value}
+              rotation={rotation}
               onClick={() => handleCardClick(index)}
-              aria-label={`${name} ${Math.floor(index / 12)}`}
-              aria-current={isCurrent ? 'date' : undefined}
-              tabIndex={-1}
-              className="absolute left-0 top-0 flex flex-col items-center justify-center rounded-lg border border-black/20 text-white opacity-90 shadow-md"
-              style={{
-                width: CARD_W,
-                height: CARD_H,
-                marginLeft: -CARD_W / 2,
-                marginTop: -CARD_H / 2,
-                backgroundColor: COLORS[i],
-                transform: `rotateY(${i * STEP}deg) translateZ(${RADIUS}px)`,
-              }}
-            >
-              <span aria-hidden className="absolute inset-2 rounded-md bg-white/15" />
-              <span className="relative font-display text-4xl font-light leading-none">{i + 1}</span>
-              <span className="relative mt-1 text-[8px] font-medium uppercase tracking-[0.16em]">
-                {name}
-              </span>
-              <span className="relative text-[8px] opacity-80">{Math.floor(index / 12)}</span>
-            </button>
+            />
           )
         })}
       </motion.div>
+
+      {/* Línea fina bajo el mes elegido, como la de las pestañas */}
+      <div aria-hidden className="pointer-events-none absolute bottom-2 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-ola-noche" />
     </motion.div>
   )
 }
