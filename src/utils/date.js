@@ -29,6 +29,16 @@ export const formatTime = (d) =>
 
 export const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
+export const itemsOn = (items, day) => items.filter(item => isSameDay(item.date, day))
+
+// Para <input type="date">: 'AAAA-MM-DD' en hora local, y al revés.
+const pad = (n) => String(n).padStart(2, '0')
+export const toInputDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+export const fromInputDate = (value) => {
+  const [y, m, d] = value.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
 export const eventsOn = (events, day) =>
   events.filter(e => isSameDay(e.date, day)).sort((a, b) => a.date - b.date)
 

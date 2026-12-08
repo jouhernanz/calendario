@@ -1,18 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { isSameDay } from '../utils/date'
+import { fromInputDate, isSameDay, toInputDate } from '../utils/date'
 
-const NOTE_COLORS = ['bg-amber-100', 'bg-sky-100', 'bg-rose-100', 'bg-emerald-100', 'bg-violet-100']
 
 function Notes({ notes, selectedDate, onAddNote, onDeleteNote }) {
   const [text, setText] = useState('')
+  const [day, setDay] = useState(toInputDate(selectedDate))
   const dayNotes = notes.filter(n => isSameDay(n.date, selectedDate))
-  const dayLabel = selectedDate.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+
+  // La fecha del formulario sigue al día que eliges en el calendario.
+  useEffect(() => setDay(toInputDate(selectedDate)), [selectedDate])
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!text.trim()) return
-    onAddNote({ text: text.trim(), date: selectedDate })
+    if (!text.trim() || !day) return
+    onAddNote({ text: text.trim(), date: fromInputDate(day) })
     setText('')
   }
 
@@ -23,21 +25,31 @@ function Notes({ notes, selectedDate, onAddNote, onDeleteNote }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={3}
-          placeholder={`Escribe una nota para el ${dayLabel}…`}
+          placeholder="Escribe una nota…"
           aria-label="Nueva nota"
-          className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-base focus:border-slate-900 focus:bg-white focus:outline-none"
+          className="w-full resize-none border-0 border-b border-ola-noche/25 bg-transparent px-0 py-2 font-light placeholder:text-ola-noche/40 text-base focus:border-ola-noche focus:outline-none focus:ring-0"
         />
-        <button
-          type="submit"
-          disabled={!text.trim()}
-          className="w-full rounded-xl bg-slate-900 py-3 font-semibold text-white active:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400"
-        >
-          Guardar nota
-        </button>
+        <div className="flex gap-2">
+          <input
+            type="date"
+            required
+            value={day}
+            onChange={(e) => setDay(e.target.value)}
+            aria-label="Fecha de la nota"
+            className="min-w-0 flex-1 border-0 border-b border-ola-noche/25 bg-transparent px-0 py-2 font-light placeholder:text-ola-noche/40 text-base focus:border-ola-noche focus:outline-none focus:ring-0"
+          />
+          <button
+            type="submit"
+            disabled={!text.trim()}
+            className="px-2 font-medium text-ola-indigo underline-offset-4 active:underline disabled:text-ola-noche/30"
+          >
+            Guardar
+          </button>
+        </div>
       </form>
 
       {dayNotes.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-2">
+        <ul className="space-y-1">
           <AnimatePresence initial={false}>
             {dayNotes.map(note => (
               <motion.li
@@ -46,7 +58,7 @@ function Notes({ notes, selectedDate, onAddNote, onDeleteNote }) {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
-                className={`relative min-h-24 rounded-2xl p-3 pr-8 text-sm ${NOTE_COLORS[note.id % NOTE_COLORS.length]}`}
+                className={`relative border-l-2 border-ola-coral py-1 pl-3 pr-9 text-sm font-light`}
               >
                 <p className="whitespace-pre-wrap break-words">{note.text}</p>
                 <button
@@ -62,7 +74,7 @@ function Notes({ notes, selectedDate, onAddNote, onDeleteNote }) {
           </AnimatePresence>
         </ul>
       ) : (
-        <p className="py-2 text-center text-sm text-slate-400">Sin notas para este día</p>
+        <p className="py-2 text-center text-sm font-light opacity-50">Sin notas para este día</p>
       )}
     </div>
   )

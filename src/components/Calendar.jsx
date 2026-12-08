@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { addDays, addMonths, capitalize, monthIndex, startOfDay, startOfWeek } from '../utils/date'
-import MonthView from './views/MonthView'
+import MonthSlider from './MonthSlider'
 import WeekView from './views/WeekView'
 import DayView from './views/DayView'
 
@@ -32,7 +32,7 @@ const slide = {
   exit: (dir) => ({ x: dir > 0 ? '-100%' : dir < 0 ? '100%' : 0, opacity: dir === 0 ? 0 : 1 }),
 }
 
-function Calendar({ view, selectedDate, onSelectDate, events, onEditEvent, onNewEvent }) {
+function Calendar({ view, selectedDate, onSelectDate, events, tasks, notes, onEditEvent, onNewEvent }) {
   const period = getPeriod(view, selectedDate)
   const last = useRef({ view, period, dir: 0 })
   if (last.current.view !== view) {
@@ -47,13 +47,27 @@ function Calendar({ view, selectedDate, onSelectDate, events, onEditEvent, onNew
     else onSelectDate(addDays(selectedDate, view === 'week' ? 7 * dir : dir))
   }
 
-  const navButton = 'grid h-10 w-10 place-items-center rounded-full text-2xl text-slate-500 transition active:bg-slate-100'
+  const navButton = 'grid h-8 w-8 place-items-center rounded-full text-xl text-ola-indigo transition active:bg-white/40'
+
+  // El mes es un carrusel propio, con los meses vecinos asomando a los lados.
+  if (view === 'month') {
+    return (
+      <MonthSlider
+        selectedDate={selectedDate}
+        onChangeMonth={move}
+        onSelectDate={onSelectDate}
+        events={events}
+        tasks={tasks}
+        notes={notes}
+      />
+    )
+  }
 
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
         <button type="button" aria-label="Anterior" onClick={() => move(-1)} className={navButton}>‹</button>
-        <h2 className="text-base font-semibold">{getLabel(view, selectedDate)}</h2>
+        <h2 className="font-display text-base font-light">{getLabel(view, selectedDate)}</h2>
         <button type="button" aria-label="Siguiente" onClick={() => move(1)} className={navButton}>›</button>
       </div>
 
@@ -78,11 +92,8 @@ function Calendar({ view, selectedDate, onSelectDate, events, onEditEvent, onNew
           else if (info.offset.x > 60) move(-1)
         }}
       >
-        {view === 'month' && (
-          <MonthView selectedDate={selectedDate} events={events} onSelectDate={onSelectDate} />
-        )}
         {view === 'week' && (
-          <WeekView selectedDate={selectedDate} events={events} onSelectDate={onSelectDate} />
+          <WeekView selectedDate={selectedDate} events={events} tasks={tasks} notes={notes} onSelectDate={onSelectDate} />
         )}
         {view === 'day' && (
           <DayView

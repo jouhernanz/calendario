@@ -19,7 +19,7 @@ function DayView({ selectedDate, events, onEditEvent, onNewEvent }) {
       {HOURS.map(hour => {
         const hourEvents = dayEvents.filter(e => e.date.getHours() === hour)
         return (
-          <div key={hour} className="flex gap-3 border-t border-slate-100" style={{ minHeight: ROW_HEIGHT }}>
+          <div key={hour} className="flex gap-3 border-t border-white/50" style={{ minHeight: ROW_HEIGHT }}>
             <div className="w-12 shrink-0 pt-1 text-right text-xs tabular-nums text-slate-400">
               {String(hour).padStart(2, '0')}:00
             </div>
@@ -40,7 +40,7 @@ function DayView({ selectedDate, events, onEditEvent, onNewEvent }) {
                   type="button"
                   onClick={() => onNewEvent(selectedDate, hour)}
                   aria-label={`Nuevo evento a las ${hour}:00`}
-                  className="h-full min-h-[44px] w-full rounded-xl active:bg-slate-50"
+                  className="h-full min-h-[44px] w-full rounded-xl active:bg-ola-bruma"
                 />
               )}
             </div>

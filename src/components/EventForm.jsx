@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 
 const COLORS = [
-  { name: 'Azul', value: 'bg-blue-500' },
-  { name: 'Verde', value: 'bg-emerald-500' },
-  { name: 'Rojo', value: 'bg-rose-500' },
-  { name: 'Púrpura', value: 'bg-purple-500' },
-  { name: 'Amarillo', value: 'bg-amber-400' },
-  { name: 'Rosa', value: 'bg-pink-500' },
+  { name: 'Azul océano', value: 'bg-ola-azul' },
+  { name: 'Índigo', value: 'bg-ola-indigo' },
+  { name: 'Lavanda', value: 'bg-ola-lavanda' },
+  { name: 'Rosa', value: 'bg-ola-rosa' },
+  { name: 'Coral', value: 'bg-ola-coral' },
+  { name: 'Fresa', value: 'bg-ola-fresa' },
 ]
 
 const CATEGORIES = ['Trabajo', 'Reunión', 'Personal', 'Cumpleaños', 'Vacaciones', 'Otro']
@@ -17,7 +17,7 @@ const toInputDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.
 const toInputTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
 
 const inputClass =
-  'w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-base focus:border-slate-900 focus:bg-white focus:outline-none'
+  'w-full rounded-xl border border-slate-200 bg-ola-bruma/60 px-4 py-3 text-base focus:border-ola-indigo focus:bg-white focus:outline-none'
 
 /** Hoja inferior para crear o editar un evento. */
 function EventForm({ initialEvent, defaultDate, defaultHour, onSave, onDelete, onClose }) {
@@ -28,7 +28,7 @@ function EventForm({ initialEvent, defaultDate, defaultHour, onSave, onDelete, o
     initialEvent ? toInputTime(initialEvent.date) : `${pad(defaultHour ?? 9)}:00`,
   )
   const [category, setCategory] = useState(initialEvent?.category ?? 'Trabajo')
-  const [color, setColor] = useState(initialEvent?.color ?? 'bg-blue-500')
+  const [color, setColor] = useState(initialEvent?.color ?? 'bg-ola-azul')
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -56,7 +56,7 @@ function EventForm({ initialEvent, defaultDate, defaultHour, onSave, onDelete, o
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ola-indigo/40 sm:items-center sm:p-4"
     >
       <motion.form
         role="dialog"
@@ -76,7 +76,7 @@ function EventForm({ initialEvent, defaultDate, defaultHour, onSave, onDelete, o
           <h2 id="event-form-title" className="text-xl font-bold">
             {isEditing ? 'Editar evento' : 'Nuevo evento'}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-500">
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="grid h-9 w-9 place-items-center rounded-full bg-ola-bruma text-slate-500">
             ✕
           </button>
         </div>
@@ -124,7 +124,7 @@ function EventForm({ initialEvent, defaultDate, defaultHour, onSave, onDelete, o
                 aria-label={c.name}
                 aria-pressed={color === c.value}
                 className={`h-10 w-10 rounded-full ${c.value} transition ${
-                  color === c.value ? 'ring-2 ring-slate-900 ring-offset-2' : ''
+                  color === c.value ? 'ring-2 ring-ola-indigo ring-offset-2' : ''
                 }`}
               />
             ))}
@@ -136,12 +136,12 @@ function EventForm({ initialEvent, defaultDate, defaultHour, onSave, onDelete, o
             <button
               type="button"
               onClick={() => onDelete(initialEvent.id)}
-              className="rounded-xl bg-rose-50 px-4 py-3 font-semibold text-rose-600 active:bg-rose-100"
+              className="rounded-xl bg-ola-rosa/20 px-4 py-3 font-semibold text-ola-fresa active:bg-ola-rosa/40"
             >
               Borrar
             </button>
           )}
-          <button type="submit" className="flex-1 rounded-xl bg-slate-900 py-3 font-semibold text-white active:bg-slate-800">
+          <button type="submit" className="flex-1 rounded-xl bg-ola-indigo py-3 font-semibold text-white active:bg-ola-noche">
             {isEditing ? 'Guardar' : 'Crear evento'}
           </button>
         </div>

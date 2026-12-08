@@ -8,7 +8,7 @@ const VIEWS = [
 
 function Navigation({ view, setView }) {
   return (
-    <div role="tablist" aria-label="Vista" className="grid grid-cols-3 rounded-full bg-slate-200/70 p-1">
+    <div role="tablist" aria-label="Vista" className="grid grid-cols-3 border-b border-ola-noche/15">
       {VIEWS.map(({ id, label }) => (
         <button
           key={id}
@@ -16,14 +16,14 @@ function Navigation({ view, setView }) {
           role="tab"
           aria-selected={view === id}
           onClick={() => setView(id)}
-          className={`relative rounded-full py-2 text-sm font-semibold transition-colors ${
-            view === id ? 'text-slate-900' : 'text-slate-500'
+          className={`relative py-2 text-sm transition-colors ${
+            view === id ? 'font-medium text-ola-noche' : 'font-light text-ola-noche/50'
           }`}
         >
           {view === id && (
             <motion.span
               layoutId="view-pill"
-              className="absolute inset-0 rounded-full bg-white shadow-sm"
+              className="absolute inset-x-8 -bottom-px h-0.5 rounded-full bg-ola-noche"
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
             />
           )}

@@ -17,8 +17,8 @@ const at = (days, hours, minutes = 0) => {
 }
 
 const SAMPLE_EVENTS = [
-  { id: 1, title: 'Reunión de equipo', date: at(0, 10), color: 'bg-emerald-500', category: 'Trabajo' },
-  { id: 2, title: 'Almuerzo con cliente', date: at(2, 14), color: 'bg-blue-500', category: 'Reunión' },
+  { id: 1, title: 'Reunión de equipo', date: at(0, 10), color: 'bg-ola-azul', category: 'Trabajo' },
+  { id: 2, title: 'Almuerzo con cliente', date: at(2, 14), color: 'bg-ola-lavanda', category: 'Reunión' },
 ]
 
 const SAMPLE_TASKS = [
@@ -53,31 +53,38 @@ function App() {
     setForm(null)
   }
 
-  const addTask = (task) => setTasks(prev => [...prev, { ...task, id: Date.now() }])
+  // Al crear algo en otra fecha, el calendario salta a ese día para verlo.
+  const addTask = (task) => {
+    setTasks(prev => [...prev, { ...task, id: Date.now() }])
+    setSelectedDate(startOfDay(task.date))
+  }
   const toggleTask = (id) =>
     setTasks(prev => prev.map(t => (t.id === id ? { ...t, completed: !t.completed } : t)))
   const deleteTask = (id) => setTasks(prev => prev.filter(t => t.id !== id))
 
-  const addNote = (note) => setNotes(prev => [...prev, { ...note, id: Date.now() }])
+  const addNote = (note) => {
+    setNotes(prev => [...prev, { ...note, id: Date.now() }])
+    setSelectedDate(startOfDay(note.date))
+  }
   const deleteNote = (id) => setNotes(prev => prev.filter(n => n.id !== id))
 
   const changeMonth = (index) => setSelectedDate(fromMonthIndex(index, selectedDate.getDate()))
   const goToToday = () => setSelectedDate(startOfDay(new Date()))
 
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900">
+    <div className="min-h-dvh bg-ola-cielo text-ola-noche">
       <div className="mx-auto max-w-md pb-32">
         <header className="flex items-end justify-between px-5 pb-1 pt-[max(1.25rem,env(safe-area-inset-top))]">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+            <p className="font-display text-[11px] uppercase tracking-[0.3em] text-ola-azul">
               {selectedDate.getFullYear()}
             </p>
-            <h1 className="text-3xl font-bold tracking-tight">Calendario</h1>
+            <h1 className="font-display text-2xl font-light">Calendario</h1>
           </div>
           <button
             type="button"
             onClick={goToToday}
-            className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold shadow-sm transition active:scale-95"
+            className="rounded-full border border-ola-noche/30 px-3 py-1 text-xs font-medium transition active:scale-95"
           >
             Hoy
           </button>
@@ -89,15 +96,17 @@ function App() {
           onOpen={() => setView('month')}
         />
 
-        <main className="space-y-4 px-4">
+        <main className="space-y-8 px-5">
           <Navigation view={view} setView={setView} />
 
-          <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <section>
             <Calendar
               view={view}
               selectedDate={selectedDate}
               onSelectDate={setSelectedDate}
               events={events}
+              tasks={tasks}
+              notes={notes}
               onEditEvent={openEditEvent}
               onNewEvent={openNewEvent}
             />
@@ -112,8 +121,8 @@ function App() {
             />
           )}
 
-          <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-            <h2 className="mb-3 text-lg font-bold">Tareas</h2>
+          <section>
+            <h2 className="mb-3 font-display text-xl font-light">Tareas</h2>
             <TaskList
               tasks={tasks}
               selectedDate={selectedDate}
@@ -123,8 +132,8 @@ function App() {
             />
           </section>
 
-          <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-            <h2 className="mb-3 text-lg font-bold">Notas</h2>
+          <section>
+            <h2 className="mb-3 font-display text-xl font-light">Notas</h2>
             <Notes
               notes={notes}
               selectedDate={selectedDate}
@@ -140,7 +149,7 @@ function App() {
         whileTap={{ scale: 0.9 }}
         onClick={() => openNewEvent()}
         aria-label="Nuevo evento"
-        className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-slate-900 text-3xl font-light text-white shadow-xl shadow-slate-900/30"
+        className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-ola-indigo text-3xl font-light text-white shadow-xl shadow-ola-rosa/50"
       >
         +
       </motion.button>
