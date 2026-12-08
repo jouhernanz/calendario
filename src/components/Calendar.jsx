@@ -1,93 +1,100 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { addDays, addMonths, capitalize, monthIndex, startOfDay, startOfWeek } from '../utils/date'
 import MonthView from './views/MonthView'
 import WeekView from './views/WeekView'
 import DayView from './views/DayView'
 
-function Calendar({ view, events, onSelectDate, onDeleteEvent, onAddEvent }) {
-  const [currentDate, setCurrentDate] = useState(new Date(2026, 9, 1))
+const shortDate = (d) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
 
-  const goToPreviousMonth = () => {
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1))
+function getLabel(view, date) {
+  if (view === 'month') {
+    return capitalize(date.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }))
+  }
+  if (view === 'week') {
+    const start = startOfWeek(date)
+    return `${shortDate(start)} – ${shortDate(addDays(start, 6))}`
+  }
+  return capitalize(date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }))
+}
+
+// Número que identifica el periodo visible (mes, semana o día) y crece con el tiempo.
+function getPeriod(view, date) {
+  if (view === 'month') return monthIndex(date)
+  if (view === 'week') return startOfWeek(date).getTime()
+  return startOfDay(date).getTime()
+}
+
+// Cada periodo entra desde el lado hacia el que avanzas, como un carrusel.
+const slide = {
+  enter: (dir) => ({ x: dir > 0 ? '100%' : dir < 0 ? '-100%' : 0, opacity: dir === 0 ? 0 : 1 }),
+  center: { x: 0, opacity: 1 },
+  exit: (dir) => ({ x: dir > 0 ? '-100%' : dir < 0 ? '100%' : 0, opacity: dir === 0 ? 0 : 1 }),
+}
+
+function Calendar({ view, selectedDate, onSelectDate, events, onEditEvent, onNewEvent }) {
+  const period = getPeriod(view, selectedDate)
+  const last = useRef({ view, period, dir: 0 })
+  if (last.current.view !== view) {
+    last.current = { view, period, dir: 0 }
+  } else if (last.current.period !== period) {
+    last.current = { view, period, dir: Math.sign(period - last.current.period) }
+  }
+  const dir = last.current.dir
+
+  const move = (dir) => {
+    if (view === 'month') onSelectDate(addMonths(selectedDate, dir))
+    else onSelectDate(addDays(selectedDate, view === 'week' ? 7 * dir : dir))
   }
 
-  const goToNextMonth = () => {
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1))
-  }
-
-  const goToToday = () => {
-    setCurrentDate(new Date())
-  }
-
-  const monthYear = currentDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
+  const navButton = 'grid h-10 w-10 place-items-center rounded-full text-2xl text-slate-500 transition active:bg-slate-100'
 
   return (
     <div>
-      {/* Header with Navigation - with reveal animation */}
-      <div className="reveal-element flex justify-between items-center mb-6">
-        <h2 className="text-3xl font-bold text-gray-800">{monthYear}</h2>
-        <div className="flex gap-2">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={goToPreviousMonth}
-            className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg transition-colors hover:shadow-md"
-          >
-            ← Anterior
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={goToToday}
-            className="px-4 py-2 bg-blue-500 text-white hover:bg-blue-600 rounded-lg transition-colors hover:shadow-md"
-          >
-            Hoy
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={goToNextMonth}
-            className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg transition-colors hover:shadow-md"
-          >
-            Siguiente →
-          </motion.button>
-        </div>
+      <div className="mb-3 flex items-center justify-between">
+        <button type="button" aria-label="Anterior" onClick={() => move(-1)} className={navButton}>‹</button>
+        <h2 className="text-base font-semibold">{getLabel(view, selectedDate)}</h2>
+        <button type="button" aria-label="Siguiente" onClick={() => move(1)} className={navButton}>›</button>
       </div>
 
-      {/* Calendar View - with reveal animation */}
+      {/* Deslizar a los lados cambia de mes, semana o día */}
+      <div className="relative overflow-hidden">
+      <AnimatePresence initial={false} mode="popLayout" custom={dir}>
       <motion.div
-        key={view}
-        className="reveal-element"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
+        key={`${view}-${period}`}
+        custom={dir}
+        variants={slide}
+        initial="enter"
+        animate="center"
+        exit="exit"
+        transition={{ x: { type: 'spring', stiffness: 320, damping: 34 }, opacity: { duration: 0.2 } }}
+        drag="x"
+        dragDirectionLock
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.2}
+        dragSnapToOrigin
+        onDragEnd={(_, info) => {
+          if (info.offset.x < -60) move(1)
+          else if (info.offset.x > 60) move(-1)
+        }}
       >
         {view === 'month' && (
-          <MonthView
-            currentDate={currentDate}
-            events={events}
-            onSelectDate={onSelectDate}
-            onDeleteEvent={onDeleteEvent}
-          />
+          <MonthView selectedDate={selectedDate} events={events} onSelectDate={onSelectDate} />
         )}
         {view === 'week' && (
-          <WeekView
-            currentDate={currentDate}
-            events={events}
-            onSelectDate={onSelectDate}
-            onDeleteEvent={onDeleteEvent}
-          />
+          <WeekView selectedDate={selectedDate} events={events} onSelectDate={onSelectDate} />
         )}
         {view === 'day' && (
           <DayView
-            currentDate={currentDate}
+            selectedDate={selectedDate}
             events={events}
-            onSelectDate={onSelectDate}
-            onDeleteEvent={onDeleteEvent}
+            onEditEvent={onEditEvent}
+            onNewEvent={onNewEvent}
           />
         )}
       </motion.div>
+      </AnimatePresence>
+      </div>
     </div>
   )
 }

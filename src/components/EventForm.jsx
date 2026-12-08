@@ -1,35 +1,53 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 
-function EventForm({ onClose, onSubmit, selectedDate }) {
-  const [title, setTitle] = useState('')
-  const [category, setCategory] = useState('Trabajo')
-  const [color, setColor] = useState('bg-blue-500')
+const COLORS = [
+  { name: 'Azul', value: 'bg-blue-500' },
+  { name: 'Verde', value: 'bg-emerald-500' },
+  { name: 'Rojo', value: 'bg-rose-500' },
+  { name: 'Púrpura', value: 'bg-purple-500' },
+  { name: 'Amarillo', value: 'bg-amber-400' },
+  { name: 'Rosa', value: 'bg-pink-500' },
+]
 
-  const colors = [
-    { name: 'Azul', value: 'bg-blue-500' },
-    { name: 'Verde', value: 'bg-green-500' },
-    { name: 'Rojo', value: 'bg-red-500' },
-    { name: 'Púrpura', value: 'bg-purple-500' },
-    { name: 'Amarillo', value: 'bg-yellow-500' },
-    { name: 'Rosa', value: 'bg-pink-500' },
-  ]
+const CATEGORIES = ['Trabajo', 'Reunión', 'Personal', 'Cumpleaños', 'Vacaciones', 'Otro']
 
-  const categories = ['Trabajo', 'Reunión', 'Personal', 'Cumpleaños', 'Vacaciones', 'Otro']
+const pad = (n) => String(n).padStart(2, '0')
+const toInputDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+const toInputTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
+
+const inputClass =
+  'w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-base focus:border-slate-900 focus:bg-white focus:outline-none'
+
+/** Hoja inferior para crear o editar un evento. */
+function EventForm({ initialEvent, defaultDate, defaultHour, onSave, onDelete, onClose }) {
+  const isEditing = Boolean(initialEvent)
+  const [title, setTitle] = useState(initialEvent?.title ?? '')
+  const [day, setDay] = useState(toInputDate(initialEvent?.date ?? defaultDate))
+  const [time, setTime] = useState(
+    initialEvent ? toInputTime(initialEvent.date) : `${pad(defaultHour ?? 9)}:00`,
+  )
+  const [category, setCategory] = useState(initialEvent?.category ?? 'Trabajo')
+  const [color, setColor] = useState(initialEvent?.color ?? 'bg-blue-500')
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (title.trim()) {
-      onSubmit({
-        title,
-        date: selectedDate,
-        category,
-        color,
-      })
-      setTitle('')
-      setCategory('Trabajo')
-      setColor('bg-blue-500')
-    }
+    if (!title.trim() || !day || !time) return
+    const [y, m, d] = day.split('-').map(Number)
+    const [h, min] = time.split(':').map(Number)
+    onSave({
+      ...initialEvent,
+      title: title.trim(),
+      date: new Date(y, m - 1, d, h, min),
+      category,
+      color,
+    })
   }
 
   return (
@@ -37,97 +55,95 @@ function EventForm({ onClose, onSubmit, selectedDate }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
       onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 sm:items-center sm:p-4"
     >
       <motion.form
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="event-form-title"
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={{ type: 'spring', stiffness: 380, damping: 36 }}
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
-        className="bg-white rounded-lg p-6 shadow-2xl max-w-md w-full space-y-4"
+        className="max-h-[92dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl"
       >
-        <h2 className="text-2xl font-bold text-gray-800">Crear Evento</h2>
+        <div aria-hidden className="mx-auto -mt-1 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
 
-        {/* Title */}
+        <div className="flex items-center justify-between">
+          <h2 id="event-form-title" className="text-xl font-bold">
+            {isEditing ? 'Editar evento' : 'Nuevo evento'}
+          </h2>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-500">
+            ✕
+          </button>
+        </div>
+
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            Título del Evento
-          </label>
+          <label htmlFor="event-title" className="mb-1.5 block text-sm font-semibold text-slate-600">Título</label>
           <input
+            id="event-title"
             type="text"
+            required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Ingresa el título del evento"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            autoFocus
+            placeholder="¿Qué tienes?"
+            className={inputClass}
+            autoFocus={!isEditing}
           />
         </div>
 
-        {/* Category */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            Categoría
-          </label>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            {categories.map(cat => (
-              <option key={cat} value={cat}>{cat}</option>
-            ))}
-          </select>
-        </div>
-
-        {/* Color Selection */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            Color
-          </label>
-          <div className="grid grid-cols-6 gap-2">
-            {colors.map(c => (
-              <motion.button
-                key={c.value}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                type="button"
-                onClick={() => setColor(c.value)}
-                className={`w-8 h-8 rounded-full ${c.value} transition-all ${
-                  color === c.value ? 'ring-2 ring-offset-2 ring-gray-400' : ''
-                }`}
-                title={c.name}
-              />
-            ))}
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="event-day" className="mb-1.5 block text-sm font-semibold text-slate-600">Fecha</label>
+            <input id="event-day" type="date" required value={day} onChange={(e) => setDay(e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="event-time" className="mb-1.5 block text-sm font-semibold text-slate-600">Hora</label>
+            <input id="event-time" type="time" required value={time} onChange={(e) => setTime(e.target.value)} className={inputClass} />
           </div>
         </div>
 
-        {/* Date Info */}
-        <div className="p-3 bg-blue-100 rounded-lg">
-          <p className="text-sm text-blue-800">
-            📅 {selectedDate.toLocaleDateString('es-ES', { weekday: 'long', month: 'long', day: 'numeric' })}
-          </p>
+        <div>
+          <label htmlFor="event-category" className="mb-1.5 block text-sm font-semibold text-slate-600">Categoría</label>
+          <select id="event-category" value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
+            {CATEGORIES.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+          </select>
         </div>
 
-        {/* Buttons */}
-        <div className="flex gap-2 pt-4">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            type="button"
-            onClick={onClose}
-            className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors font-semibold"
-          >
-            Cancelar
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            type="submit"
-            className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-semibold"
-          >
-            Crear
-          </motion.button>
+        <fieldset>
+          <legend className="mb-1.5 block text-sm font-semibold text-slate-600">Color</legend>
+          <div className="flex justify-between">
+            {COLORS.map(c => (
+              <button
+                key={c.value}
+                type="button"
+                onClick={() => setColor(c.value)}
+                aria-label={c.name}
+                aria-pressed={color === c.value}
+                className={`h-10 w-10 rounded-full ${c.value} transition ${
+                  color === c.value ? 'ring-2 ring-slate-900 ring-offset-2' : ''
+                }`}
+              />
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="flex gap-2 pt-2">
+          {isEditing && (
+            <button
+              type="button"
+              onClick={() => onDelete(initialEvent.id)}
+              className="rounded-xl bg-rose-50 px-4 py-3 font-semibold text-rose-600 active:bg-rose-100"
+            >
+              Borrar
+            </button>
+          )}
+          <button type="submit" className="flex-1 rounded-xl bg-slate-900 py-3 font-semibold text-white active:bg-slate-800">
+            {isEditing ? 'Guardar' : 'Crear evento'}
+          </button>
         </div>
       </motion.form>
     </motion.div>

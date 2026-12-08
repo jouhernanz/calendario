@@ -1,76 +1,52 @@
-import { motion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { eventsOn, formatTime } from '../../utils/date'
 
-function DayView({ currentDate, events, onSelectDate, onDeleteEvent }) {
-  const dayEvents = events.filter(event => {
-    const eventDate = new Date(event.date)
-    return eventDate.toDateString() === currentDate.toDateString()
-  })
+const HOURS = Array.from({ length: 24 }, (_, i) => i)
+const ROW_HEIGHT = 56
 
-  const dayName = currentDate.toLocaleDateString('es-ES', { weekday: 'long' })
-  const dateStr = currentDate.toLocaleDateString('es-ES', { month: 'long', day: 'numeric', year: 'numeric' })
+function DayView({ selectedDate, events, onEditEvent, onNewEvent }) {
+  const scrollRef = useRef(null)
+  const dayEvents = eventsOn(events, selectedDate)
+  const firstHour = dayEvents.length > 0 ? dayEvents[0].date.getHours() : 8
 
-  const hours = Array.from({ length: 24 }, (_, i) => i)
+  // Al abrir un día, empieza en su primer evento (o a las 8:00).
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = Math.max(0, firstHour - 1) * ROW_HEIGHT
+  }, [selectedDate, firstHour])
 
   return (
-    <div>
-      {/* Day Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-6 p-6 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg text-center"
-      >
-        <h2 className="text-3xl font-bold">{dayName}</h2>
-        <p className="text-xl opacity-90">{dateStr}</p>
-      </motion.div>
-
-      {/* Timeline */}
-      <div className="space-y-1">
-        {hours.map(hour => {
-          const hourEvents = dayEvents.filter(e => new Date(e.date).getHours() === hour)
-          const timeStr = `${hour}:00`
-
-          return (
-            <motion.div
-              key={hour}
-              whileHover={{ x: 5 }}
-              className="flex gap-4"
-            >
-              {/* Time */}
-              <div className="w-20 font-semibold text-gray-600 text-sm py-2">
-                {timeStr}
-              </div>
-
-              {/* Events for this hour */}
-              <div className="flex-1">
-                {hourEvents.length > 0 ? (
-                  hourEvents.map(event => (
-                    <motion.div
-                      key={event.id}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      className={`${event.color} text-white p-3 rounded-lg mb-2 shadow-lg flex items-center justify-between group`}
-                    >
-                      <div>
-                        <div className="font-bold">{event.title}</div>
-                        <div className="text-sm opacity-90">{event.category}</div>
-                      </div>
-                      <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        onClick={() => onDeleteEvent(event.id)}
-                        className="opacity-0 group-hover:opacity-100 text-white bg-black bg-opacity-30 rounded-full w-6 h-6 flex items-center justify-center"
-                      >
-                        ✕
-                      </motion.button>
-                    </motion.div>
-                  ))
-                ) : (
-                  <div className="h-12 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300"></div>
-                )}
-              </div>
-            </motion.div>
-          )
-        })}
-      </div>
+    <div ref={scrollRef} className="max-h-[55vh] overflow-y-auto pr-1">
+      {HOURS.map(hour => {
+        const hourEvents = dayEvents.filter(e => e.date.getHours() === hour)
+        return (
+          <div key={hour} className="flex gap-3 border-t border-slate-100" style={{ minHeight: ROW_HEIGHT }}>
+            <div className="w-12 shrink-0 pt-1 text-right text-xs tabular-nums text-slate-400">
+              {String(hour).padStart(2, '0')}:00
+            </div>
+            <div className="flex-1 space-y-1 py-1">
+              {hourEvents.map(e => (
+                <button
+                  key={e.id}
+                  type="button"
+                  onClick={() => onEditEvent(e)}
+                  className={`${e.color} flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-white shadow-sm active:opacity-80`}
+                >
+                  <span className="truncate font-semibold">{e.title}</span>
+                  <span className="ml-2 shrink-0 text-xs tabular-nums opacity-90">{formatTime(e.date)}</span>
+                </button>
+              ))}
+              {hourEvents.length === 0 && (
+                <button
+                  type="button"
+                  onClick={() => onNewEvent(selectedDate, hour)}
+                  aria-label={`Nuevo evento a las ${hour}:00`}
+                  className="h-full min-h-[44px] w-full rounded-xl active:bg-slate-50"
+                />
+              )}
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }
